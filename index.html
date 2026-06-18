@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Química Orgánica · Lab Virtual & Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://3dmol.org/build/3Dmol-min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#0f0f13;
+  --surface:#1a1a24;
+  --surface2:#22222f;
+  --border:rgba(255,255,255,0.07);
+  --p-pink:#ffb3d1;
+  --p-blue:#b3d9ff;
+  --p-mint:#b3f0d9;
+  --p-yellow:#fff0b3;
+  --p-lav:#d4b3ff;
+  --p-peach:#ffd4b3;
+  --text:#f0f0f8;
+  --muted:#8888aa;
+  --font:'Space Grotesk',sans-serif;
+  --mono:'Space Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:var(--font);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* PARTICLES */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;border-radius:50%;opacity:0;animation:floatUp 9s ease-in infinite}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(100vh) scale(0)}
+  10%{opacity:.3}90%{opacity:.1}
+  100%{opacity:0;transform:translateY(-30px) scale(1.3)}
+}
+
+/* PAGES */
+.page{position:relative;z-index:1;min-height:100vh;padding:48px 28px 80px;max-width:1280px;margin:0 auto}
+.hidden{display:none!important}
+
+/* ANIMS */
+@keyframes slideDown{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp  {from{opacity:0;transform:translateY(36px)} to{opacity:1;transform:translateY(0)}}
+@keyframes popIn    {from{opacity:0;transform:scale(.82)}        to{opacity:1;transform:scale(1)}}
+@keyframes shimmer  {0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes spin     {from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* ---- PORTADA ---- */
+.logo-tag{
+  display:inline-block;font-family:var(--mono);font-size:.72rem;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--p-lav);
+  background:rgba(212,179,255,.1);border:1px solid rgba(212,179,255,.25);
+  border-radius:99px;padding:5px 16px;margin-bottom:28px;
+  animation:shimmer 3s ease infinite;
+}
+.main-title{
+  font-size:clamp(3rem,11vw,7.5rem);font-weight:800;letter-spacing:-.04em;line-height:1;
+  margin-bottom:18px;
+  background:linear-gradient(135deg,var(--p-lav) 0%,var(--p-pink) 55%,var(--p-blue) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:slideDown .7s cubic-bezier(.16,1,.3,1) both;
+}
+.hero-sub{
+  font-size:1.05rem;color:var(--muted);max-width:50ch;margin:0 auto 48px;
+  animation:slideUp .7s .15s cubic-bezier(.16,1,.3,1) both;
+}
+
+/* Etiqueta sección */
+.sec-label{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:22px;
+}
+
+/* Cards temas */
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.topic-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:24px;
+  padding:36px 28px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.175,.885,.32,1.275),box-shadow .35s,border-color .25s;
+  animation:popIn .5s cubic-bezier(.175,.885,.32,1.275) both;
+}
+.topic-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 15%,var(--glow,rgba(212,179,255,.15)) 0%,transparent 65%);
+  opacity:0;transition:opacity .35s;
+}
+.topic-card:hover{transform:translateY(-8px) scale(1.025);box-shadow:0 24px 52px rgba(0,0,0,.38);border-color:rgba(255,255,255,.14)}
+.topic-card:hover::before{opacity:1}
+.tc-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:20px}
+.topic-card h2{font-size:1.45rem;font-weight:700;margin-bottom:8px}
+.topic-card p{font-size:.88rem;color:var(--muted);line-height:1.55}
+.tc-arrow{position:absolute;bottom:22px;right:24px;opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .25s;font-size:1.1rem}
+.topic-card:hover .tc-arrow{opacity:1;transform:translateX(0)}
+
+.tc-pink {--glow:rgba(255,179,209,.18)} .tc-pink  .tc-icon{background:rgba(255,179,209,.14);color:var(--p-pink)}
+.tc-blue {--glow:rgba(179,217,255,.18)} .tc-blue  .tc-icon{background:rgba(179,217,255,.14);color:var(--p-blue)}
+.tc-lav  {--glow:rgba(212,179,255,.18)} .tc-lav   .tc-icon{background:rgba(212,179,255,.14);color:var(--p-lav)}
+.tc-peach{--glow:rgba(255,212,179,.18)} .tc-peach .tc-icon{background:rgba(255,212,179,.14);color:var(--p-peach)}
+
+/* ---- BOTÓN VOLVER ---- */
+.btn-back{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:10px 22px;border-radius:99px;cursor:pointer;
+  font-family:var(--font);font-size:.88rem;font-weight:600;
+  transition:background .2s,transform .2s,border-color .2s;margin-bottom:36px;
+}
+.btn-back:hover{background:var(--surface);border-color:rgba(255,255,255,.18);transform:translateX(-3px)}
+.btn-back svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- SUBTEMAS ---- */
+.page-title{font-size:clamp(2rem,6vw,3.8rem);font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+.page-title span{background:linear-gradient(135deg,var(--p-lav),var(--p-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.page-desc{color:var(--muted);font-size:.98rem;margin-bottom:36px}
+
+.subtemas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.sub-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:24px 22px;cursor:pointer;display:flex;align-items:flex-start;gap:14px;
+  transition:transform .3s cubic-bezier(.175,.885,.32,1.275),box-shadow .3s,border-color .25s;
+  animation:popIn .45s cubic-bezier(.175,.885,.32,1.275) both;
+}
+.sub-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 16px 40px rgba(0,0,0,.3);border-color:rgba(255,255,255,.14)}
+.sc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.sub-card h3{font-size:1rem;font-weight:600;margin-bottom:4px}
+.sub-card p{font-size:.8rem;color:var(--muted)}
+
+/* ---- CONTENIDO ---- */
+.content-title{font-size:clamp(1.8rem,5vw,3rem);font-weight:800;letter-spacing:-.025em;margin-bottom:32px}
+.info-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;line-height:1.88;font-size:.97rem;color:#c0c0d8;margin-bottom:44px}
+.info-box strong{color:var(--text)}
+
+.mol-label{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.mol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.mol-card{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:20px;overflow:hidden;
+  transition:transform .32s cubic-bezier(.175,.885,.32,1.275),box-shadow .32s,border-color .25s;
+  animation:popIn .45s cubic-bezier(.175,.885,.32,1.275) both;
+}
+.mol-card:hover{transform:translateY(-7px);box-shadow:0 22px 50px rgba(0,0,0,.38);border-color:rgba(255,255,255,.15)}
+.mol-viewer{width:100%;height:210px;background:#10101a;position:relative}
+.mol-info{padding:14px 18px}
+.mol-name{font-size:.95rem;font-weight:700;margin-bottom:3px}
+.mol-formula{font-family:var(--mono);font-size:.73rem;color:var(--muted);margin-bottom:8px}
+.mol-badge{display:inline-block;font-size:.63rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 10px;border-radius:99px}
+.loading-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:.75rem}
+.spinner{width:26px;height:26px;border:2.5px solid rgba(255,255,255,.08);border-top-color:var(--p-lav);border-radius:50%;animation:spin .8s linear infinite}
+.mol-err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:.76rem;color:#ff8888}
+
+/* =========================================
+   ESTILOS COMPATIBLES PARA EL QUIZ
+   ========================================= */
+.quiz-container-box{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:40px;
+  width:100%;
+  max-width:720px;
+  margin:0 auto;
+  box-shadow:0 24px 52px rgba(0,0,0,.38);
+  text-align:center;
+  animation:popIn .5s cubic-bezier(.16,1,.3,1);
+}
+.quiz-subtitle{ font-family:var(--mono); color:var(--p-lav); font-size:0.85rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:25px; }
+.progress-wrap{ background:var(--surface2); border-radius:20px; height:8px; margin-bottom:8px; overflow:hidden; border:1px solid var(--border); }
+.progress-bar{ background:linear-gradient(90deg, var(--p-lav), var(--p-pink)); height:100%; border-radius:20px; transition:width .4s ease; }
+.progress-text{ font-family:var(--mono); font-size:12px; color:var(--muted); margin-bottom:24px; text-align:right; }
+
+.question-layout{ display:flex; gap:24px; align-items:flex-start; margin-bottom:24px; text-align:left; }
+.mol-mini{ flex-shrink:0; background:#10101a; border:1px solid var(--border); border-radius:18px; padding:14px; text-align:center; min-width:170px; }
+.mol-mini canvas{ border-radius:10px; display:block; margin:0 auto 8px; }
+.mol-mini .mol-formula{ font-family:var(--mono); font-size:13px; font-weight:700; color:var(--p-blue); }
+
+.options-container{ display:flex; flex-direction:column; gap:12px; margin-top:5px; }
+.option-btn{
+  background:var(--surface2); color:var(--text); border:1px solid var(--border);
+  padding:16px 24px; border-radius:16px; font-family:var(--font); font-size:15px;
+  font-weight:500; cursor:pointer; transition:all .25s ease; text-align:left; outline:none;
+}
+.option-btn:hover:not(:disabled){ border-color:rgba(255,255,255,0.18); transform:translateX(4px); background:rgba(255,255,255,0.03); }
+.option-btn.correct{ background:rgba(179,240,217,0.15); border-color:var(--p-mint); color:var(--p-mint); font-weight:600; }
+.option-btn.wrong{ background:rgba(255,179,209,0.15); border-color:var(--p-pink); color:var(--p-pink); }
+
+.feedback-msg{ margin-top:16px; padding:16px 20px; border-radius:14px; font-size:14px; line-height:1.6; text-align:left; display:none; }
+.feedback-msg.show{ display:block; }
+.feedback-msg.ok{ background:rgba(179,240,217,0.08); border:1px solid rgba(179,240,217,0.2); color:var(--p-mint); }
+.feedback-msg.fail{ background:rgba(255,179,209,0.08); border:1px solid rgba(255,179,209,0.2); color:var(--p-pink); }
+
+.action-btn{
+  background:var(--surface2); color:var(--text); border:1px solid var(--border);
+  padding:14px 32px; border-radius:99px; cursor:pointer; font-family:var(--font);
+  font-size:15px; font-weight:600; margin-top:24px; transition:.2s; display:inline-block;
+}
+.action-btn:hover{ background:var(--surface); border-color:rgba(255,255,255,.18); transform:translateY(-2px); }
+
+.score-display{ font-size:58px; font-weight:800; color:var(--p-lav); margin:15px 0; letter-spacing:-0.02em; }
+.results-grid{ display:grid; grid-template-columns:1fr 1fr; gap:15px; margin:24px 0; text-align:left; }
+.stat-box{ background:var(--surface2); border:1px solid var(--border); border-radius:18px; padding:18px; }
+.stat-box .num{ font-size:32px; font-weight:700; font-family:var(--mono); }
+.stat-box.c-box .num{ color:var(--p-mint); }
+.stat-box.w-box .num{ color:var(--p-pink); }
+.stat-box .lbl{ font-size:13px; color:var(--muted); margin-top:4px; }
+.chart-wrapper{ margin:24px auto; max-width:260px; }
+.topic-tag{
+  display:inline-block; font-family:var(--mono); background:rgba(212,179,255,0.12);
+  color:var(--p-lav); border-radius:99px; padding:3px 14px; font-size:11px;
+  font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;
+}
+
+@media(max-width:640px){
+  .page{padding:32px 16px 60px}
+  .topics-grid,.subtemas-grid,.mol-grid{grid-template-columns:1fr}
+  .question-layout{ flex-direction:column; align-items:center; }
+}
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<div class="page" id="pg-inicio">
+  <div style="text-align:center;padding-top:28px">
+    <div class="logo-tag">⚗️ Laboratorio Virtual Interactivo</div>
+    <h1 class="main-title">Química<br>Orgánica</h1>
+    <p class="hero-sub">Explora aminoácidos, proteínas y enlaces peptídicos<br>con modelos moleculares en 3D interactivos</p>
+  </div>
+  <p class="sec-label">— Selecciona un módulo</p>
+  <div class="topics-grid" id="topics-grid"></div>
+</div>
+
+<div class="page hidden" id="pg-sub">
+  <button class="btn-back" onclick="irInicio()">
+    <svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>Portada
+  </button>
+  <h1 class="page-title"><span id="sub-titulo"></span></h1>
+  <p class="page-desc" id="sub-desc"></p>
+  <div class="subtemas-grid" id="subtemas-grid"></div>
+</div>
+
+<div class="page hidden" id="pg-content">
+  <button class="btn-back" onclick="irSub()">
+    <svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>Subtemas
+  </button>
+  <h1 class="content-title" id="c-titulo"></h1>
+  <div class="info-box" id="c-texto"></div>
+  <p class="mol-label">🧬 Moléculas relacionadas · Modelos 3D interactivos</p>
+  <div class="mol-grid" id="mol-grid"></div>
+</div>
+
+<div class="page hidden" id="pg-quiz">
+  <button class="btn-back" onclick="irInicio()">
+    <svg viewBox="0 0 24 24"><polyline points="15,18 9,12 15,6"/></svg>Volver a la Portada
+  </button>
+
+  <div class="quiz-container-box">
+      <div id="start-screen">
+          <div class="logo-tag">⚗️ Evaluador Virtual</div>
+          <h1>Mentes Químicas</h1>
+          <p class="quiz-subtitle">15 Preguntas · Aminoácidos · Proteínas · Enlace Peptídico</p>
+          <p style="color:var(--muted); margin-bottom:28px; line-height:1.7; font-size:0.95rem;">
+              Pon a prueba tus conocimientos de bioquímica orgánica.<br>
+              Cada reactivo cuenta con retroalimentación integrada y modelos moleculares 3D interactivos.<br>
+              Las preguntas y opciones se distribuyen de forma aleatoria en cada intento.
+          </p>
+          <button class="action-btn" onclick="startQuiz()">Comenzar Quiz Reactivo ▶</button>
+      </div>
+
+      <div id="question-screen" class="hidden">
+          <div class="progress-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+          <div class="progress-text" id="progress-text">1 / 15</div>
+
+          <div class="question-layout">
+              <div class="mol-mini" id="molMiniBox">
+                  <canvas id="questionCanvas" width="150" height="120"></canvas>
+                  <div class="mol-formula" id="qMolFormula"></div>
+              </div>
+              <div style="flex:1">
+                  <div class="topic-tag" id="topicTag"></div>
+                  <h2 id="question-text"></h2>
+              </div>
+          </div>
+
+          <div class="options-container" id="options-box"></div>
+          <div class="feedback-msg" id="feedback-msg"></div>
+          <button class="action-btn hidden" id="next-btn" onclick="nextQuestion()">Siguiente Reactivo →</button>
+      </div>
+
+      <div id="result-screen" class="hidden">
+          <h1>Evaluación Finalizada</h1>
+          <p style="color:var(--muted); font-family:var(--mono); font-size:0.9rem;">Puntaje obtenido:</p>
+          <div class="score-display" id="final-score"></div>
+          <p id="feedback-text" style="font-weight:500; font-size:16px; color:var(--text); padding:0 20px;"></p>
+
+          <div class="results-grid">
+              <div class="stat-box c-box">
+                  <div class="num" id="stat-correct"></div>
+                  <div class="lbl">✅ Respuestas Correctas</div>
+              </div>
+              <div class="stat-box w-box">
+                  <div class="num" id="stat-wrong"></div>
+                  <div class="lbl">❌ Respuestas Incorrectas</div>
+              </div>
+          </div>
+
+          <div class="chart-wrapper">
+              <canvas id="resultsChart"></canvas>
+          </div>
+
+          <button class="action-btn" onclick="resetQuiz()">🔄 Reiniciar Evaluación</button>
+      </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ===== DATOS DEL COMPONENTE PRINCIPAL ===== */
+const TEMAS = [
+  {id:'aa',  titulo:'Aminoácidos',     icon:'🧬', color:'tc-pink',  glow:'rgba(255,179,209,.18)', desc:'Los 20 bloques fundamentales de las proteínas'},
+  {id:'pr',  titulo:'Proteínas',       icon:'🔬', color:'tc-blue',  glow:'rgba(179,217,255,.18)', desc:'Polímeros de aminoácidos con funciones estructurales y enzimáticas'},
+  {id:'en',  titulo:'Enlace Peptídico',icon:'⚗️', color:'tc-lav',   glow:'rgba(212,179,255,.18)', desc:'El vínculo covalente que une aminoácidos en cadenas polipeptídicas'},
+  // NUEVA TARJETA AGREGADA PARA EL QUIZ EN LA PORTADA
+  {id:'quiz',titulo:'Quiz Evaluativo', icon:'🎯', color:'tc-peach', glow:'rgba(255,212,179,.18)', desc:'Pon a prueba tus conocimientos adquiridos con modelos 3D estructurales'}
+];
+
+const SUBTEMAS = {
+  aa:{desc:'Estructura, quiralidad y propiedades de los aminoácidos', items:[
+    {id:'aa1',titulo:'¿Qué son y cómo funcionan?',      sub:'Estructura general y rol biológico',          dot:'#ffb3d1'},
+    {id:'aa2',titulo:'Estructura Quiral',                sub:'Enantiómeros L y D · Proyecciones de Fischer',dot:'#ffd4b3'},
+    {id:'aa3',titulo:'Clasificación y Cadenas Laterales',sub:'Polar, no polar, ácido, básico',             dot:'#b3f0d9'},
+    {id:'aa4',titulo:'Propiedades Ácido-Base (Zwitterión)',sub:'Ion dipolar a pH fisiológico',              dot:'#d4b3ff'},
+  ]},
+  pr:{desc:'Arquitectura molecular de las proteínas', items:[
+    {id:'pr1',titulo:'¿Qué son las proteínas?',           sub:'Definición y funciones biológicas',     dot:'#b3d9ff'},
+    {id:'pr2',titulo:'Estructura Primaria y Secundaria',   sub:'Hélice α y lámina β',                  dot:'#ffb3d1'},
+    {id:'pr3',titulo:'Estructura Terciaria y Cuaternaria', sub:'Plegamiento 3D y ensamblaje',          dot:'#b3f0d9'},
+    {id:'pr4',titulo:'Desnaturalización',                  sub:'Pérdida de conformación nativa',       dot:'#ffd4b3'},
+  ]},
+  en:{desc:'El vínculo clave de las cadenas peptídicas', items:[
+    {id:'en1',titulo:'¿Qué es el enlace peptídico?',     sub:'Definición y formación',                     dot:'#d4b3ff'},
+    {id:'en2',titulo:'Características de Resonancia',    sub:'Planaridad y restricción de rotación',       dot:'#b3d9ff'},
+    {id:'en3',titulo:'Formación por Condensación',       sub:'Reacción de deshidratación ribosomal',       dot:'#b3f0d9'},
+  ]},
+};
+
+const CONTENIDO = {
+  aa1:{titulo:'¿Qué son los aminoácidos?',
+    texto:`Los aminoácidos son los <strong>bloques fundamentales de la vida</strong>. Cada uno posee un carbono α central unido a cuatro grupos: un <strong>grupo amino (–NH₂)</strong>, un <strong>carboxilo (–COOH)</strong>, un hidrógeno y una cadena lateral única llamada <strong>grupo R</strong>.<br><br>El sistema digestivo descompone las proteínas ingeridas en aminoácidos libres que las células reorganizan para sintetizar nuevas estructuras de soporte, transporte y catálisis.`,
+    mols:[
+      {n:'Glicina',    f:'C₂H₅NO₂',  cid:'750',      badge:'Más simple',    bc:'#b3f0d9',bt:'#0a3d2a'},
+      {n:'Alanina',    f:'C₃H₇NO₂',  cid:'5950',     badge:'No polar',      bc:'#ffd4b3',bt:'#3d1f0a'},
+      {n:'Leucina',    f:'C₆H₁₃NO₂', cid:'6106',     badge:'Hidrófobo',     bc:'#ffb3d1',bt:'#3d0a1f'},
+    ]},
+  aa2:{titulo:'Estructura Quiral de los Aminoácidos',
+    texto:`Casi todos los aminoácidos (excepto la glicina) presentan un <strong>carbono α asimétrico</strong>, capaz de existir como dos formas especulares no superponibles: los <strong>enantiómeros L y D</strong>.<br><br>En la proyección de Fischer, si el grupo amino queda a la izquierda → configuración <strong>L</strong>; si queda a la derecha → <strong>D</strong>. Las proteínas terrestres se componen exclusivamente de <strong>L-aminoácidos</strong>.`,
+    mols:[
+      {n:'L-Alanina',    f:'C₃H₇NO₂', cid:'5950',  badge:'Config. L', bc:'#d4b3ff',bt:'#1f0a3d'},
+      {n:'D-Alanina',    f:'C₃H₇NO₂', cid:'71080', badge:'Config. D', bc:'#ffb3d1',bt:'#3d0a1f'},
+      {n:'L-Fenilalanina',f:'C₉H₁₁NO₂',cid:'6140', badge:'Aromático', bc:'#ffd4b3',bt:'#3d1f0a'},
+    ]},
+  aa3:{titulo:'Clasificación y Cadenas Laterales',
+    texto:`Las propiedades de una proteína dependen de la naturaleza química de los <strong>grupos R</strong>. Existen cuatro familias:<br><br><strong>• No polares (hidrófobos):</strong> Evitan el agua; alifáticos y aromáticos.<br><strong>• Polares sin carga:</strong> Forman puentes de hidrógeno con el entorno.<br><strong>• Ácidos:</strong> Carboxilo extra → carga negativa a pH celular.<br><strong>• Básicos:</strong> Grupos amino extra → carga positiva al capturar protones.`,
+    mols:[
+      {n:'Valina',         f:'C₅H₁₁NO₂',cid:'6287',  badge:'No polar', bc:'#ffd4b3',bt:'#3d1f0a'},
+      {n:'Fenilalanina',   f:'C₉H₁₁NO₂',cid:'6140',  badge:'Aromático',bc:'#b3f0d9',bt:'#0a3d2a'},
+      {n:'Ácido Glutámico',f:'C₅H₉NO₄', cid:'33032', badge:'Ácido',    bc:'#ffb3d1',bt:'#3d0a1f'},
+      {n:'Lisina',         f:'C₆H₁₄N₂O₂',cid:'5962', badge:'Básico',   bc:'#d4b3ff',bt:'#1f0a3d'},
+    ]},
+  aa4:{titulo:'Propiedades Ácido-Base · Zwitterión',
+    texto:`La coexistencia de un grupo <strong>carboxilo (ácido)</strong> y un <strong>amino (base)</strong> en la misma molécula otorga a los aminoácidos un comportamiento <strong>anfótero</strong> en agua.<br><br>A pH fisiológico (~7,4), el carboxilo pierde un protón (carga <strong>–</strong>) y el amino capta uno (carga <strong>+</strong>). La molécula resultante, neutra en conjunto pero con cargas opuestas localizadas, recibe el nombre de <strong>zwitterión</strong>.`,
+    mols:[
+      {n:'Glicina',      f:'C₂H₅NO₂',  cid:'750',  badge:'Ion dipolar',  bc:'#b3d9ff',bt:'#0a1f3d'},
+      {n:'Ácido Aspártico',f:'C₄H₇NO₄',cid:'5960', badge:'Ácido (pKa)',  bc:'#ffb3d1',bt:'#3d0a1f'},
+      {n:'Histidina',    f:'C₆H₉N₃O₂', cid:'6274', badge:'Básico (pKa)', bc:'#d4b3ff',bt:'#1f0a3d'},
+    ]},
+  pr1:{titulo:'¿Qué son las proteínas?',
+    texto:`Las proteínas son <strong>polímeros biológicos</strong> formados por largas cadenas de aminoácidos en un orden específico dictado por el ADN. Representan más del <strong>50% del peso seco</strong> de la mayoría de los seres vivos.<br><br>Sus funciones abarcan el soporte estructural (<strong>colágeno</strong>), la defensa inmune (<strong>anticuerpos</strong>), el transporte gaseoso (<strong>hemoglobina</strong>) y la catálisis biológica (<strong>enzimas</strong>).`,
+    mols:[
+      {n:'Glicil-Glicina',f:'C₄H₈N₂O₃',cid:'119219',badge:'Dipéptido',    bc:'#b3d9ff',bt:'#0a1f3d'},
+      {n:'Leucina',        f:'C₆H₁₃NO₂', cid:'6106',  badge:'Hidrófobo',   bc:'#b3f0d9',bt:'#0a3d2a'},
+      {n:'Triptófano',    f:'C₁₁H₁₂N₂O₂',cid:'6305', badge:'Aromático',   bc:'#ffd4b3',bt:'#3d1f0a'},
+    ]},
+  pr2:{titulo:'Estructura Primaria y Secundaria',
+    texto:`La <strong>estructura primaria</strong> es la secuencia lineal de aminoácidos unidos por enlaces peptídicos covalentes.<br><br>La <strong>estructura secundaria</strong> surge por puentes de hidrógeno entre átomos del esqueleto peptídico. Sus formas principales son la <strong>hélice α</strong> (giro helicoidal rígido) y la <strong>lámina β</strong> (cadenas extendidas en paralelo o antiparalelo).`,
+    mols:[
+      {n:'Prolina',  f:'C₅H₉NO₂', cid:'145742',badge:'Disruptora hélice',bc:'#ffb3d1',bt:'#3d0a1f'},
+      {n:'Alanina',  f:'C₃H₇NO₂', cid:'5950',  badge:'Forma hélices',   bc:'#b3d9ff',bt:'#0a1f3d'},
+      {n:'Valina',   f:'C₅H₁₁NO₂',cid:'6287',  badge:'Favorece lámina β',bc:'#d4b3ff',bt:'#1f0a3d'},
+    ]},
+  pr3:{titulo:'Estructura Terciaria y Cuaternaria',
+    texto:`La <strong>estructura terciaria</strong> define la conformación 3D final de una cadena polipeptídica, estabilizada por interacciones de los grupos R: puentes de hidrógeno, efectos hidrofóbicos, atracciones electrostáticas y <strong>puentes disulfuro</strong>.<br><br>La <strong>estructura cuaternaria</strong> aparece cuando dos o más cadenas se asocian, como en el tetrámero de la <strong>hemoglobina</strong>.`,
+    mols:[
+      {n:'Cisteína',   f:'C₃H₇NO₂S',  cid:'5862', badge:'Puente S–S',     bc:'#ffd4b3',bt:'#3d1f0a'},
+      {n:'Triptófano', f:'C₁₁H₁₂N₂O₂',cid:'6305', badge:'Aromático grande',bc:'#b3f0d9',bt:'#0a3d2a'},
+      {n:'Metionina',  f:'C₅H₁₁NO₂S', cid:'6137', badge:'Contiene azufre', bc:'#d4b3ff',bt:'#1f0a3d'},
+    ]},
+  pr4:{titulo:'Desnaturalización de Proteínas',
+    texto:`Para funcionar, una proteína debe conservar su <strong>conformación nativa</strong>. Si el entorno cambia drásticamente —temperatura extrema, pH, solventes o sales concentradas— los enlaces débiles que sostienen las estructuras secundaria y terciaria se rompen masivamente.<br><br>Este proceso, la <strong>desnaturalización</strong>, despliega la cadena y provoca su precipitación, anulando por completo su actividad biológica.`,
+    mols:[
+      {n:'Urea',     f:'CH₄N₂O', cid:'1049', badge:'Agente desnaturaliz.',bc:'#ffb3d1',bt:'#3d0a1f'},
+      {n:'Glicina',  f:'C₂H₅NO₂',cid:'750',  badge:'Más resistente',     bc:'#b3f0d9',bt:'#0a3d2a'},
+      {n:'Alanina',  f:'C₃H₇NO₂',cid:'5950', badge:'Modelo control',     bc:'#b3d9ff',bt:'#0a1f3d'},
+    ]},
+  en1:{titulo:'¿Qué es el enlace peptídico?',
+    texto:`El enlace peptídico es una unión covalente de tipo <strong>amida sustituida</strong> que conecta aminoácidos en cadenas polipeptídicas. Se establece entre el <strong>carbono carboxílico</strong> de un aminoácido y el <strong>nitrógeno amino</strong> del siguiente, liberando una molécula de agua como subproducto de la condensación.`,
+    mols:[
+      {n:'Glicil-Glicina',f:'C₄H₈N₂O₃',cid:'119219',badge:'Dipéptido base',bc:'#d4b3ff',bt:'#1f0a3d'},
+      {n:'Agua',            f:'H₂O',       cid:'962',   badge:'Subproducto',  bc:'#b3d9ff',bt:'#0a1f3d'},
+      {n:'Glicina',        f:'C₂H₅NO₂',  cid:'750',   badge:'Monómero',     bc:'#b3f0d9',bt:'#0a3d2a'},
+    ]},
+  en2:{titulo:'Características de Resonancia',
+    texto:`El enlace peptídico posee carácter parcial de <strong>doble enlace</strong> por resonancia electrónica entre el oxígeno del carbonilo, el carbono y el nitrógeno de la amida.<br><br>Esta deslocalización electrónica impide la rotación libre y obliga al grupo peptídico a adoptar una geometría <strong>plana y rígida</strong>. Las rotaciones quedan restringidas a los enlaces sencillos del carbono α.`,
+    mols:[
+      {n:'Formamida',      f:'CH₃NO',     cid:'713',   badge:'Amida simple', bc:'#ffd4b3',bt:'#3d1f0a'},
+      {n:'Glicil-Glicina', f:'C₄H₈N₂O₃', cid:'119219',badge:'Plano rígido', bc:'#d4b3ff',bt:'#1f0a3d'},
+      {n:'Alanina',        f:'C₃H₇NO₂',  cid:'5950',  badge:'Carbono α libre',bc:'#b3f0d9',bt:'#0a3d2a'},
+    ]},
+  en3:{titulo:'Formación de Péptidos por Condensación',
+    texto:`La síntesis biológica del enlace peptídico ocurre en los <strong>ribosomas</strong> mediante una reacción de <strong>condensación o deshidratación</strong>.<br><br>El grupo carboxilo cede un hidroxilo y el grupo amino del siguiente aminoácido aporta un hidrógeno; ambos se combinan para liberar <strong>una molécula de agua</strong>. La cadena crece en dirección <strong>N-terminal → C-terminal</strong>.`,
+    mols:[
+      {n:'Agua',          f:'H₂O',       cid:'962',   badge:'Liberada',  bc:'#b3d9ff',bt:'#0a1f3d'},
+      {n:'Glicil-Glicina', f:'C₄H₈N₂O₃', cid:'119219', badge:'Dipéptido', bc:'#d4b3ff', bt:'#1f0a3d'},
+      {n:'Alanina',       f:'C₃H₇NO₂',  cid:'5950',  badge:'Monómero',  bc:'#ffb3d1',bt:'#3d0a1f'},
+    ]},
+};
+
+/* ===== BANCO DE PREGUNTAS (QUIZ) ===== */
+const questions = [
+    {
+        topic:"Aminoácidos",
+        question:"¿Cuántos aminoácidos son los principales encargados de construir todas las proteínas del cuerpo humano?",
+        options:["Cientos de ellos","20 aminoácidos","50 aminoácidos","Menos de 10"],
+        answer:1,
+        explanation:"Aunque existen cientos de aminoácidos en la naturaleza, solo 20 son los proteinogénicos, es decir, los que forman las proteínas del cuerpo.",
+        molFormula:"H₂N-CHR-COOH",
+        mol:{ atoms:[{x:0,y:0,z:0,color:0x555555,r:.35},{x:-1.3,y:.6,z:0,color:0x4488ff,r:.32},{x:1.2,y:.5,z:0,color:0x555555,r:.35},{x:1.8,y:1.4,z:0,color:0xff4444,r:.30},{x:1.9,y:-.5,z:0,color:0xff4444,r:.30},{x:0,y:-1,z:.5,color:0xeeeeee,r:.20}], bonds:[{a:0,b:1},{a:0,b:2},{a:2,b:3},{a:2,b:4},{a:0,b:5}] }
+    },
+    {
+        topic:"Aminoácidos",
+        question:"¿Qué configuración espacial tienen los aminoácidos naturales cuando el grupo amino está a la IZQUIERDA en la proyección de Fischer?",
+        options:["Configuración D","Configuración Anfótera","Configuración L","Configuración Quiral"],
+        answer:2,
+        explanation:"En la proyección de Fischer, si el grupo –NH₂ está a la izquierda del carbono α, el aminoácido tiene configuración L, que es la forma presente en las proteínas de los seres vivos.",
+        molFormula:"L-Ala",
+        mol:{ atoms:[{x:0,y:1.5,z:0,color:0xff4444,r:.30},{x:0,y:0,z:0,color:0x555555,r:.38},{x:-1.5,y:0,z:0,color:0x4488ff,r:.32},{x:1.5,y:0,z:0,color:0xeeeeee,r:.20},{x:0,y:-1.5,z:0,color:0x555555,r:.35}], bonds:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:1,b:4}] }
+    },
+    {
+        topic:"Aminoácidos",
+        question:"¿Cuál es el único aminoácido que NO posee actividad óptica por carecer de carbono quiral?",
+        options:["Zwitterión","Glicina","Alanina","Leucina"],
+        answer:1,
+        explanation:"La Glicina (H₂N-CH₂-COOH) tiene dos hidrógenos idénticos en su carbono α, por lo que NO es quiral y no desvía la luz polarizada.",
+        molFormula:"C₂H₅NO₂",
+        mol:{ atoms:[{x:0,y:0,z:0,color:0x555555,r:.35},{x:-1.3,y:.6,z:0,color:0x4488ff,r:.32},{x:1.2,y:.5,z:0,color:0x555555,r:.35},{x:1.8,y:1.4,z:0,color:0xff4444,r:.30},{x:0,y:-.9,z:.5,color:0xeeeeee,r:.20},{x:0,y:-.9,z:-.5,color:0xeeeeee,r:.20}], bonds:[{a:0,b:1},{a:0,b:2},{a:2,b:3},{a:0,b:4},{a:0,b:5}] }
+    },
+    {
+        topic:"Aminoácidos",
+        question:"En los aminoácidos, ¿cómo se llaman los iones dipolares que se forman a pH neutro cuando coexisten cargas positiva y negativa?",
+        options:["Enantiómeros","Isómeros ópticos","Zwitteriones","Anfóteros"],
+        answer:2,
+        explanation:"Los Zwitteriones (del alemán 'Zwitter', híbrido) son iones dipolares con carga positiva en el grupo amino (–NH₃⁺) y negativa en el carboxilo (–COO⁻), formados a pH neutro.",
+        molFormula:"⁺H₃N-CH₂-COO⁻",
+        mol:{ atoms:[{x:0,y:0,z:0,color:0x555555,r:.35},{x:-1.5,y:.6,z:0,color:0x3366ff,r:.40},{x:1.4,y:.5,z:0,color:0x555555,r:.35},{x:2.2,y:1.3,z:0,color:0xff3333,r:.32},{x:2,y:-.6,z:0,color:0xff3333,r:.32}], bonds:[{a:0,b:1},{a:0,b:2},{a:2,b:3},{a:2,b:4}] }
+    },
+    {
+        topic:"Aminoácidos",
+        question:"¿Cuántos grupos funcionales principales posee la estructura general de un aminoácido (además del grupo R)?",
+        options:["Uno (solo el carboxilo)","Tres grupos funcionales","Dos: el grupo amino y el carboxilo","Cuatro grupos funcionales"],
+        answer:2,
+        explanation:"Todo aminoácido tiene exactamente DOS grupos funcionales principales: el grupo amino (–NH₂) y el grupo carboxilo (–COOH), además del carbono α, un hidrógeno y el grupo R variable.",
+        molFormula:"H₂N-Cα-COOH",
+        mol:{ atoms:[{x:0,y:0,z:0,color:0x555555,r:.40},{x:-1.5,y:.7,z:0,color:0x4488ff,r:.38},{x:1.5,y:.7,z:0,color:0xff4444,r:.38},{x:2.3,y:-.3,z:0,color:0xff6666,r:.28},{x:0,y:-1.2,z:0,color:0xeeeeee,r:.22}], bonds:[{a:0,b:1},{a:0,b:2},{a:2,b:3},{a:0,b:4}] }
+    },
+    {
+        topic:"Proteínas",
+        question:"¿Qué tipo de fuentes de proteínas contienen de forma natural todos los aminoácidos esenciales?",
+        options:["Origen vegetal","Origen sintético","Origen animal","Solo legumbres y semillas"],
+        answer:2,
+        explanation:"Las proteínas de origen animal (carne, pescado, huevo, lácteos) se consideran 'completas' porque contienen los 9 aminoácidos esenciales que el cuerpo no puede sintetizar.",
+        molFormula:"(AA)ₙ",
+        mol:{ atoms:[{x:-2,y:.5,z:0,color:0x555555,r:.32},{x:-1,y:0,z:.5,color:0x4488ff,r:.28},{x:0,y:.5,z:0,color:0x555555,r:.32},{x:1,y:0,z:.5,color:0x4488ff,r:.28},{x:2,y:.5,z:0,color:0x555555,r:.32},{x:3,y:0,z:.5,color:0x4488ff,r:.28},{x:0,y:1.5,z:0,color:0xff4444,r:.25},{x:2,y:1.5,z:0,color:0xff4444,r:.25}], bonds:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:4},{a:4,b:5},{a:2,b:6},{a:4,b:7}] }
+    },
+    {
+        topic:"Proteínas",
+        question:"¿Qué proteína es responsable de transportar oxígeno en la sangre de los vertebrados?",
+        options:["Queratina","Colágeno","Insulina","Hemoglobina"],
+        answer:3,
+        explanation:"La Hemoglobina es una proteína tetramérica que contiene grupos hemo con hierro (Fe²⁺), capaces de unirse reversiblemente al oxígeno para transportarlo desde los pulmones hasta los tejidos.",
+        molFormula:"(C,H,O,N,Fe)ₙ",
+        mol:{ atoms:[{x:0,y:0,z:0,color:0xcc3333,r:.55},{x:-1.5,y:0,z:0,color:0x4455cc,r:.32},{x:1.5,y:0,z:0,color:0x4455cc,r:.32},{x:0,y:1.5,z:0,color:0x4455cc,r:.32},{x:0,y:-1.5,z:0,color:0x4455cc,r:.32},{x:0,y:0,z:1.8,color:0xff4444,r:.30},{x:.5,y:0,z:2.6,color:0xff4444,r:.30}], bonds:[{a:0,b:1},{a:0,b:2},{a:0,b:3},{a:0,b:4},{a:0,b:5},{a:5,b:6}] }
+    },
+    {
+        topic:"Proteínas",
+        question:"¿Cuál de las siguientes afirmaciones sobre la estructura de las proteínas es CORRECTA?",
+        options:["Solo tienen estructura primaria","Siempre son lineales y sin plegar","Su estructura tridimensional determina su función","Solo los enzimas tienen estructura terciaria"],
+        answer:2,
+        explanation:"La función biológica de una proteína depende directamente de su forma tridimensional (estructura terciaria). Cualquier alteración en el plegamiento (desnaturalización) provoca la pérdida de su función.",
+        molFormula:"α-hélice",
+        mol:{ atoms:[{x:0,y:2,z:0,color:0x7c6cff,r:.32},{x:.8,y:1,z:.8,color:0xff9999,r:.32},{x:-.8,y:0,z:1.2,color:0x99ffcc,r:.32},{x:0,y:-1,z:1.8,color:0x7c6cff,r:.32},{x:.8,y:-2,z:2.2,color:0xff9999,r:.32},{x:-.8,y:-3,z:2.6,color:0x99ffcc,r:.32}], bonds:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:4},{a:4,b:5}] }
+    },
+    {
+        topic:"Proteínas",
+        question:"¿Qué proteína fibrosa es la más abundante en el cuerpo humano y proporciona resistencia a tendones, piel y huesos?",
+        options:["Actina","Miosina","Colágeno","Elastina"],
+        answer:2,
+        explanation:"El Colágeno es la proteína más abundante en el cuerpo humano (~30% del total de proteínas). Forma una triple hélice muy resistente y se encuentra en piel, tendones, cartílagos, huesos y vasos sanguíneos.",
+        molFormula:"(Gly-Pro-Hyp)ₙ",
+        mol:{ atoms:[{x:0,y:2,z:0,color:0x7c6cff,r:.32},{x:.8,y:1,z:.8,color:0xffaa66,r:.32},{x:-.8,y:0,z:1.2,color:0x66ddaa,r:.32},{x:0,y:-1,z:1.8,color:0x7c6cff,r:.32},{x:1.5,y:2,z:.5,color:0x7c6cff,r:.32},{x:2.3,y:1,z:1.3,color:0xffaa66,r:.32},{x:.7,y:0,z:1.7,color:0x66ddaa,r:.32}], bonds:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:4,b:5},{a:5,b:6},{a:0,b:4},{a:1,b:5}] }
+    },
+    {
+        topic:"Enlace Peptídico",
+        question:"¿Qué molécula se libera SIEMPRE durante la formación de un enlace peptídico?",
+        options:["Una molécula de amoniaco (NH₃)","Una molécula de agua (H₂O)","Un ácido carboxílico","Un protón de hidrógeno (H⁺)"],
+        answer:1,
+        explanation:"La formación del enlace peptídico es una reacción de condensación (deshidratación): el grupo –OH del carboxilo de un aminoácido y un –H del amino del siguiente se combinan para liberar una molécula de agua (H₂O).",
+        molFormula:"H₂O",
+        mol:{ atoms:[{x:0,y:0,z:0,color:0xff6699,r:.45},{x:1,y:-.8,z:0,color:0xeeeeee,r:.25},{x:-1,y:-.8,z:0,color:0xeeeeee,r:.25}], bonds:[{a:0,b:1},{a:0,b:2}] }
+    },
+    {
+        topic:"Enlace Peptídico",
+        question:"¿A qué grupo funcional pertenece químicamente el enlace peptídico?",
+        options:["Amida","Amina","Éster","Ácido carboxílico"],
+        answer:0,
+        explanation:"El enlace peptídico (–CO–NH–) es químicamente un enlace amida, formado entre el carbonilo (C=O) de un aminoácido y el nitrógeno (NH) del siguiente. Las amidas son muy estables.",
+        molFormula:"-CO-NH-",
+        mol:{ atoms:[{x:-1.5,y:0,z:0,color:0x555555,r:.40},{x:-1.5,y:1.4,z:0,color:0xff2200,r:.35},{x:.6,y:0,z:0,color:0x3366ff,r:.38},{x:.6,y:-1.3,z:0,color:0xeeeeee,r:.22},{x:2,y:0,z:0,color:0xaaaaaa,r:.30},{x:-3,y:0,z:0,color:0xaaaaaa,r:.30}], bonds:[{a:0,b:1},{a:0,b:2},{a:2,b:3},{a:2,b:4},{a:0,b:5}] }
+    },
+    {
+        topic:"Enlace Peptídico",
+        question:"¿Cuántos aminoácidos tiene un DIPÉPTIDO?",
+        options:["1 aminoácido","2 aminoácidos","Entre 3 y 10","Más de 50"],
+        answer:1,
+        explanation:"Un dipéptido está formado exactamente por 2 aminoácidos unidos por un enlace peptídico, con liberación de una molécula de agua. El prefijo 'di' indica dos unidades.",
+        molFormula:"AA-AA",
+        mol:{ atoms:[{x:-2.5,y:0,z:0,color:0x555555,r:.35},{x:-3.8,y:.6,z:0,color:0x4488ff,r:.32},{x:-1.3,y:.5,z:0,color:0x555555,r:.35},{x:-.8,y:1.5,z:0,color:0xff4444,r:.28},{x:0,y:0,z:0,color:0x4488ff,r:.32},{x:1.3,y:.5,z:0,color:0x555555,r:.35},{x:2.5,y:0,z:0,color:0x555555,r:.35},{x:3.3,y:.8,z:0,color:0xff4444,r:.28}], bonds:[{a:0,b:1},{a:0,b:2},{a:2,b:3},{a:2,b:4},{a:4,b:5},{a:5,b:6},{a:6,b:7}] }
+    },
+    {
+        topic:"Enlace Peptídico",
+        question:"¿Cómo se denomina la cadena peptídica con MÁS de 50 aminoácidos?",
+        options:["Dipéptido","Oligopéptido","Polipéptido","Nucleótido"],
+        answer:2,
+        explanation:"Los polipéptidos son cadenas de más de 50 aminoácidos. Cuando un polipéptido se pliega y adquieres una estructura tridimensional funcional, se denomina proteína.",
+        molFormula:"(AA)>50",
+        mol:{ atoms:[{x:-3,y:0,z:0,color:0x555555,r:.30},{x:-2,y:.8,z:.5,color:0x4488ff,r:.25},{x:-1,y:0,z:0,color:0x555555,r:.30},{x:0,y:.8,z:.5,color:0x4488ff,r:.25},{x:1,y:0,z:0,color:0x555555,r:.30},{x:2,y:.8,z:.5,color:0x4488ff,r:.25},{x:3,y:0,z:0,color:0x555555,r:.30},{x:-2,y:1.4,z:.5,color:0xff4444,r:.22},{x:0,y:1.4,z:.5,color:0xff4444,r:.22},{x:2,y:1.4,z:.5,color:0xff4444,r:.22}], bonds:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:4},{a:4,b:5},{a:5,b:6},{a:1,b:7},{a:3,b:8},{a:5,b:9}] }
+    },
+    {
+        topic:"Enlace Peptídico",
+        question:"¿Cuál es la dirección de lectura unconventional de una cadena peptídica?",
+        options:["De C-terminal a N-terminal","De centro a extremos","De N-terminal a C-terminal","De mayor a menor masa molecular"],
+        answer:2,
+        explanation:"Por convención, las cadenas peptídicas se leen y escriben desde el extremo N-terminal (con el grupo amino libre –NH₂) hasta el extremo C-terminal (con el grupo carboxilo libre –COOH).",
+        molFormula:"H₂N→COOH",
+        mol:{ atoms:[{x:-3,y:0,z:0,color:0x4488ff,r:.40},{x:-1.8,y:0,z:0,color:0x555555,r:.35},{x:-.8,y:.5,z:0,color:0x555555,r:.32},{x:.5,y:0,z:0,color:0x4488ff,r:.32},{x:1.5,y:.5,z:0,color:0x555555,r:.32},{x:2.5,y:0,z:0,color:0x555555,r:.35},{x:3.5,y:.8,z:0,color:0xff4444,r:.35},{x:3.5,y:-.5,z:0,color:0xff4444,r:.30}], bonds:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:4},{a:4,b:5},{a:5,b:6},{a:5,b:7}] }
+    },
+    {
+        topic:"Enlace Peptídico",
+        question:"El enlace peptídico tiene carácter parcial de doble enlace, lo que genera una geometría particular. ¿Cómo es esa geometría?",
+        options:["Tetrahédrica (sp³)","Lineal","Plana y rígida (sp²)","Piramidal"],
+        answer:2,
+        explanation:"El enlace peptídico tiene resonancia electrónica entre C=O y C–N, lo que le otorga carácter parcial de doble enlace. Esto hace que los 6 átomos del grupo amida sean coplanares (geometría plana, sp²), impidiendo la rotación libre.",
+        molFormula:"–CO–NH– plano",
+        mol:{ atoms:[{x:-2,y:0,z:0,color:0xaaaaaa,r:.28},{x:-.8,y:0,z:0,color:0x555555,r:.42},{x:-.8,y:1.4,z:0,color:0xff2200,r:.36},{x:.6,y:0,z:0,color:0x3366ff,r:.40},{x:.6,y:-1.3,z:0,color:0xeeeeee,r:.22},{x:2,y:0,z:0,color:0xaaaaaa,r:.28},{x:-2,y:.8,z:0,color:0xeeeeee,r:.18},{x:2,y:.8,z:0,color:0xeeeeee,r:.18}], bonds:[{a:0,b:1},{a:1,b:2},{a:1,b:3},{a:3,b:4},{a:3,b:5},{a:0,b:6},{a:5,b:7}] }
+    }
+];
+
+/* ===== ESTADO GENERAL DEL SISTEMA ===== */
+let temaActual = null;
+let viewers = {};
+let rotRAFs = {};
+
+/* ===== RENDERIZADOR DE PARTÍCULAS DE FONDO ===== */
+function crearParticulas(){
+  const c = document.getElementById('particles');
+  const cols = ['#d4b3ff','#ffb3d1','#b3d9ff','#b3f0d9','#ffd4b3'];
+  for(let i=0;i<20;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = 4+Math.random()*9;
+    p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-delay:${Math.random()*9}s;animation-duration:${7+Math.random()*7}s`;
+    c.appendChild(p);
+  }
+}
+
+/* ===== ENRUTADOR / NAVEGACIÓN ===== */
+function mostrar(id){
+  ['pg-inicio','pg-sub','pg-content','pg-quiz'].forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function irInicio(){
+  limpiarViewers();
+  if(qAnimId) { cancelAnimationFrame(qAnimId); qAnimId = null; }
+  mostrar('pg-inicio');
+}
+function irSub(){
+  limpiarViewers();
+  mostrar('pg-sub');
+}
+
+/* ===== PORTADA (CREACIÓN DINÁMICA DE TARJETAS) ===== */
+function renderTemas(){
+  const g = document.getElementById('topics-grid');
+  g.innerHTML='';
+  TEMAS.forEach((t,i)=>{
+    const d = document.createElement('div');
+    d.className=`topic-card ${t.color}`;
+    d.style.animationDelay=`${i*0.09}s`;
+    d.innerHTML=`<div class="tc-icon">${t.icon}</div><h2>${t.titulo}</h2><p>${t.desc}</p><span class="tc-arrow">→</span>`;
+    
+    // REDIRECCIÓN EN FUNCIÓN DEL ID (APARTADO DE ESTUDIO O EVALUACIÓN)
+    d.addEventListener('click',()=>{
+        if(t.id === 'quiz') {
+            mostrar('pg-quiz');
+        } else {
+            abrirTema(t.id);
+        }
+    });
+    g.appendChild(d);
+  });
+}
+
+function abrirTema(id){
+  temaActual=id;
+  const tema=TEMAS.find(t=>t.id===id);
+  const sub=SUBTEMAS[id];
+  document.getElementById('sub-titulo').textContent=tema.titulo;
+  document.getElementById('sub-desc').textContent=sub.desc;
+  const g=document.getElementById('subtemas-grid');
+  g.innerHTML='';
+  sub.items.forEach((it,i)=>{
+    const d=document.createElement('div');
+    d.className='sub-card';
+    d.style.animationDelay=`${i*0.07}s`;
+    d.innerHTML=`<div class="sc-dot" style="background:${it.dot}"></div><div><h3>${it.titulo}</h3><p>${it.sub}</p></div>`;
+    d.addEventListener('click',()=>abrirContenido(it.id));
+    g.appendChild(d);
+  });
+  mostrar('pg-sub');
+}
+
+function abrirContenido(id){
+  const data=CONTENIDO[id];
+  if(!data) return;
+  document.getElementById('c-titulo').textContent=data.titulo;
+  document.getElementById('c-texto').innerHTML=data.texto;
+  const g=document.getElementById('mol-grid');
+  g.innerHTML='';
+  limpiarViewers();
+  data.mols.forEach((mol,i)=>{
+    const vid=`mv-${i}`;
+    const card=document.createElement('div');
+    card.className='mol-card';
+    card.style.animationDelay=`${i*0.1}s`;
+    card.innerHTML=`
+      <div class="mol-viewer" id="${vid}">
+        <div class="loading-wrap"><div class="spinner"></div><span>Cargando…</span></div>
+      </div>
+      <div class="mol-info">
+        <div class="mol-name">${mol.n}</div>
+        <div class="mol-formula">${mol.f}</div>
+        <span class="mol-badge" style="background:${mol.bc};color:${mol.bt}">${mol.badge}</span>
+      </div>`;
+    g.appendChild(card);
+    setTimeout(()=>cargarMol(vid,mol.cid),i*250);
+  });
+  mostrar('pg-content');
+}
+
+function cargarMol(vid,cid){
+  const el=document.getElementById(vid);
+  if(!el) return;
+  const url=`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/record/SDF/?record_type=3d`;
+  fetch(url)
+    .then(r=>{if(!r.ok) throw new Error(r.status);return r.text()})
+    .then(sdf=>{
+      const lw=el.querySelector('.loading-wrap');
+      if(lw) lw.remove();
+      const v=$3Dmol.createViewer(el,{backgroundColor:'#10101a'});
+      viewers[vid]=v;
+      v.addModel(sdf,'sdf');
+      v.setStyle({},{stick:{radius:0.12,colorscheme:'element'},sphere:{radius:0.35,colorscheme:'element'}});
+      v.zoomTo();v.render();
+      let running=true;
+      function rot(){if(!running) return;v.rotate(.45,'y');v.render();rotRAFs[vid]=requestAnimationFrame(rot);}
+      rot();
+      viewers[vid]._stopRot=()=>{running=false;if(rotRAFs[vid]) cancelAnimationFrame(rotRAFs[vid]);};
+      el.addEventListener('mouseenter',()=>{running=false;if(rotRAFs[vid]) cancelAnimationFrame(rotRAFs[vid]);});
+      el.addEventListener('mouseleave',()=>{running=true;rot();});
+    })
+    .catch(()=>{
+      el.innerHTML=`<div class="mol-err">⚠️ No se pudo cargar el modelo 3D.<br>Verifica tu conexión.</div>`;
+    });
+}
+
+function limpiarViewers(){
+  Object.values(viewers).forEach(v=>{try{if(v._stopRot) v._stopRot();v.clear();}catch(e){}});
+  viewers={};
+  Object.values(rotRAFs).forEach(r=>cancelAnimationFrame(r));
+  rotRAFs={};
+}
+
+/* =========================================
+   SISTEMA DE CONTROL DEL QUIZ (THREE.JS INTEGRADO)
+   ========================================= */
+let qRenderer, qScene, qCamera, qAnimId;
+const qMeshes=[];
+let currentQ=0, correctCount=0, answered=false, chartInstance=null;
+let shuffled=[];
+
+function makeLights(scene){
+    scene.add(new THREE.AmbientLight(0xffffff,.5));
+    const d=new THREE.DirectionalLight(0xffffff,.8); d.position.set(5,8,8); scene.add(d);
+}
+
+function buildMol(scene, data, meshList){
+    meshList.forEach(m=>scene.remove(m));
+    meshList.length=0;
+    const center=new THREE.Vector3();
+    data.atoms.forEach(a=>{center.x+=a.x;center.y+=a.y;center.z+=a.z;});
+    center.divideScalar(data.atoms.length);
+
+    data.atoms.forEach(a=>{
+        const m=new THREE.Mesh(new THREE.SphereGeometry(a.r,14,14), new THREE.MeshPhongMaterial({color:a.color,shininess:80}));
+        m.position.set(a.x-center.x,a.y-center.y,a.z-center.z);
+        scene.add(m); meshList.push(m);
+    });
+    data.bonds.forEach(b=>{
+        const a1=data.atoms[b.a],a2=data.atoms[b.b];
+        const p1=new THREE.Vector3(a1.x-center.x,a1.y-center.y,a1.z-center.z);
+        const p2=new THREE.Vector3(a2.x-center.x,a2.y-center.y,a2.z-center.z);
+        const dir=new THREE.Vector3().subVectors(p2,p1);
+        const len=dir.length();
+        const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,len,8), new THREE.MeshPhongMaterial({color:0x444455,shininess:40}));
+        cyl.position.copy(p1).lerp(p2,.5);
+        cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+        scene.add(cyl); meshList.push(cyl);
+    });
+}
+
+function initQRenderer(){
+    const canvas=document.getElementById('questionCanvas');
+    qRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    qRenderer.setSize(150,120);
+    qScene=new THREE.Scene();
+    qCamera=new THREE.PerspectiveCamera(45,150/120,.1,100);
+    qCamera.position.set(0,0,9);
+    makeLights(qScene);
+}
+
+function loadQMol(molData){
+    if(!molData) return;
+    buildMol(qScene,molData,qMeshes);
+    if(qAnimId) cancelAnimationFrame(qAnimId);
+    animQ();
+}
+function animQ(){
+    qAnimId=requestAnimationFrame(animQ);
+    qScene.rotation.y+=.014;
+    qRenderer.render(qScene,qCamera);
+}
+
+function shuffle(arr){
+    const a=[...arr];
+    for(let i=a.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+}
+
+function prepareQuestions(){
+    return shuffle(questions).map(q=>{
+        const optIdx = shuffle(q.options.map((_,i)=>i));
+        const newOptions = optIdx.map(i=>q.options[i]);
+        const newAnswer = optIdx.indexOf(q.answer);
+        return {...q, options:newOptions, answer:newAnswer};
+    });
+}
+
+function startQuiz(){
+    shuffled=prepareQuestions();
+    currentQ=0; correctCount=0;
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("question-screen").classList.remove("hidden");
+    if(!qRenderer) initQRenderer();
+    showQuestion();
+}
+
+function showQuestion(){
+    answered=false;
+    document.getElementById("next-btn").classList.add("hidden");
+    const fb=document.getElementById("feedback-msg");
+    fb.className="feedback-msg"; fb.style.display="none";
+
+    const q=shuffled[currentQ];
+    const pct=((currentQ)/shuffled.length*100).toFixed(0);
+    document.getElementById("prog-bar").style.width=pct+"%";
+    document.getElementById("progress-text").innerText=`${currentQ+1} / ${shuffled.length}`;
+    document.getElementById("topicTag").innerText=q.topic;
+    document.getElementById("question-text").innerText=q.question;
+    document.getElementById("qMolFormula").innerText=q.molFormula||"";
+    loadQMol(q.mol);
+
+    const box=document.getElementById("options-box");
+    box.innerHTML="";
+    q.options.forEach((opt,i)=>{
+        const btn=document.createElement("button");
+        btn.className="option-btn";
+        btn.innerText=opt;
+        btn.onclick=()=>checkAnswer(i);
+        box.appendChild(btn);
+    });
+}
+
+function checkAnswer(sel){
+    if(answered) return;
+    answered=true;
+    const q=shuffled[currentQ];
+    const btns=document.querySelectorAll(".option-btn");
+    btns.forEach(b=>b.disabled=true);
+    btns[q.answer].classList.add("correct");
+    if(sel===q.answer){ correctCount++; }
+    else { btns[sel].classList.add("wrong"); }
+
+    const fb=document.getElementById("feedback-msg");
+    fb.textContent=q.explanation;
+    fb.className="feedback-msg show "+(sel===q.answer?"ok":"fail");
+    document.getElementById("next-btn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+    currentQ++;
+    if(currentQ<shuffled.length){ showQuestion(); }
+    else { showResults(); }
+}
+
+function showResults(){
+    if(qAnimId){ cancelAnimationFrame(qAnimId); qAnimId=null; }
+    document.getElementById("question-screen").classList.add("hidden");
+    document.getElementById("result-screen").classList.remove("hidden");
+
+    const total=shuffled.length;
+    const grade=((correctCount/total)*10).toFixed(1);
+    document.getElementById("final-score").innerText=`${grade} / 10`;
+    document.getElementById("stat-correct").innerText=correctCount;
+    document.getElementById("stat-wrong").innerText=total-correctCount;
+
+    let fb="";
+    if(grade>=9) fb="🌟 ¡Excelente! Dominio sobresaliente de bioquímica.";
+    else if(grade>=7) fb="👍 ¡Buen trabajo! Conoces bien las bases.";
+    else if(grade>=5) fb="📚 Aprobado. Repasa los temas débiles para mejorar.";
+    else fb="💪 Sigue estudiando, ¡puedes lograrlo! Repasa el módulo.";
+    document.getElementById("feedback-text").innerText=fb;
+
+    const inc=total-correctCount;
+    const ctx=document.getElementById('resultsChart').getContext('2d');
+    if(chartInstance) chartInstance.destroy();
+    chartInstance=new Chart(ctx,{
+        type:'doughnut',
+        data:{
+            labels:['Correctas','Incorrectas'],
+            datasets:[{
+                data:[correctCount,inc],
+                backgroundColor:['#b3f0d9','#ffb3d1'],
+                borderColor:['#22222f','#22222f'],
+                borderWidth:3
+            }]
+        },
+        options:{
+            responsive:true,
+            cutout:'65%',
+            plugins:{
+                legend:{ position:'bottom', labels:{ color:'#f0f0f8', font:{ family:"'Space Grotesk', sans-serif", size:13 } } }
+            }
+        }
+    });
+}
+
+function resetQuiz(){
+    document.getElementById("result-screen").classList.add("hidden");
+    document.getElementById("start-screen").classList.remove("hidden");
+}
+
+/* ===== INICIALIZACIÓN DE CARGA ===== */
+document.addEventListener('DOMContentLoaded',()=>{
+  crearParticulas();
+  renderTemas();
+});
+</script>
+</body>
+</html>
